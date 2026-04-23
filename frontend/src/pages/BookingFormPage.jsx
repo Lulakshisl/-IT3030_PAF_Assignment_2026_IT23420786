@@ -2,151 +2,133 @@ import { useState } from "react";
 import { createBooking } from "../services/bookingService";
 
 function BookingFormPage() {
-  const [formData, setFormData] = useState({
-    resourceId: "",
-    userId: "",
-    bookingDate: "",
-    startTime: "",
-    endTime: "",
-    purpose: "",
-    expectedAttendees: "",
-  });
-
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-
-  const handleChange = (e) => {
-    setFormData((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
-  };
+  const [resourceId, setResourceId] = useState("");
+  const [userId, setUserId] = useState("");
+  const [bookingDate, setBookingDate] = useState("");
+  const [startTime, setStartTime] = useState("");
+  const [endTime, setEndTime] = useState("");
+  const [expectedAttendees, setExpectedAttendees] = useState("");
+  const [purpose, setPurpose] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage("");
-    setError("");
+
+    const bookingData = {
+      resourceId: Number(resourceId),
+      userId: Number(userId),
+      bookingDate,
+      startTime,
+      endTime,
+      expectedAttendees: Number(expectedAttendees),
+      purpose,
+    };
 
     try {
-      const payload = {
-        ...formData,
-        resourceId: Number(formData.resourceId),
-        userId: Number(formData.userId),
-        expectedAttendees: Number(formData.expectedAttendees),
-      };
+      await createBooking(bookingData);
+      alert("Booking created successfully");
 
-      const response = await createBooking(payload);
-      setMessage(`Booking created successfully. Booking ID: ${response.id}`);
-
-      setFormData({
-        resourceId: "",
-        userId: "",
-        bookingDate: "",
-        startTime: "",
-        endTime: "",
-        purpose: "",
-        expectedAttendees: "",
-      });
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to create booking");
+      setResourceId("");
+      setUserId("");
+      setBookingDate("");
+      setStartTime("");
+      setEndTime("");
+      setExpectedAttendees("");
+      setPurpose("");
+    } catch (error) {
+      console.error(error);
+      alert("Error creating booking");
     }
   };
 
   return (
     <div className="page-card">
-      <h2 className="section-title">Create Booking</h2>
-      <p className="section-subtitle">Submit a new booking request for campus resources.</p>
+      <h2>Create Booking</h2>
+      <p>Submit a new booking request for campus resources.</p>
 
-      {message && <div className="message success">{message}</div>}
-      {error && <div className="message error">{error}</div>}
+      <form onSubmit={handleSubmit} className="booking-form">
+        <div className="form-row">
+          <div className="form-group">
+            <label>Resource ID</label>
+            <input
+              type="number"
+              placeholder="Enter resource ID"
+              value={resourceId}
+              onChange={(e) => setResourceId(e.target.value)}
+              required
+            />
+          </div>
 
-      <form onSubmit={handleSubmit} className="form-grid">
-        <div className="form-group">
-          <label>Resource ID</label>
-          <input
-            type="number"
-            name="resourceId"
-            placeholder="Enter resource ID"
-            value={formData.resourceId}
-            onChange={handleChange}
-            required
-          />
+          <div className="form-group">
+            <label>User ID</label>
+            <input
+              type="number"
+              placeholder="Enter user ID"
+              value={userId}
+              onChange={(e) => setUserId(e.target.value)}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
+            <label>Booking Date</label>
+            <input
+              type="date"
+              value={bookingDate}
+              onChange={(e) => setBookingDate(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>Expected Attendees</label>
+            <input
+              type="number"
+              placeholder="Enter number of attendees"
+              value={expectedAttendees}
+              onChange={(e) => setExpectedAttendees(e.target.value)}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="form-row">
+          <div className="form-group">
+            <label>Start Time</label>
+            <input
+              type="time"
+              value={startTime}
+              onChange={(e) => setStartTime(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="form-group">
+            <label>End Time</label>
+            <input
+              type="time"
+              value={endTime}
+              onChange={(e) => setEndTime(e.target.value)}
+              required
+            />
+          </div>
         </div>
 
         <div className="form-group">
-          <label>User ID</label>
-          <input
-            type="number"
-            name="userId"
-            placeholder="Enter user ID"
-            value={formData.userId}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Booking Date</label>
-          <input
-            type="date"
-            name="bookingDate"
-            value={formData.bookingDate}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Expected Attendees</label>
-          <input
-            type="number"
-            name="expectedAttendees"
-            placeholder="Enter number of attendees"
-            value={formData.expectedAttendees}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>Start Time</label>
-          <input
-            type="time"
-            name="startTime"
-            value={formData.startTime}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group">
-          <label>End Time</label>
-          <input
-            type="time"
-            name="endTime"
-            value={formData.endTime}
-            onChange={handleChange}
-            required
-          />
-        </div>
-
-        <div className="form-group full">
           <label>Purpose</label>
           <input
             type="text"
-            name="purpose"
             placeholder="Enter booking purpose"
-            value={formData.purpose}
-            onChange={handleChange}
+            value={purpose}
+            onChange={(e) => setPurpose(e.target.value)}
             required
           />
         </div>
 
-        <div className="form-group full">
-          <button type="submit" className="btn-primary">
-            Create Booking
-          </button>
-        </div>
+        <button type="submit" className="primary-btn">
+          Create Booking
+        </button>
       </form>
     </div>
   );

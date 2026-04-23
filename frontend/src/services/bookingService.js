@@ -1,43 +1,49 @@
-import axios from "axios";
-
-const API = axios.create({
-  baseURL: "http://localhost:8080/api/bookings",
-  headers: {
-    "Content-Type": "application/json",
-  },
-});
-
-export const getAllBookings = async () => {
-  const response = await API.get("");
-  return response.data;
-};
-
-export const getBookingsByUser = async (userId) => {
-  const response = await API.get(`/user/${userId}`);
-  return response.data;
-};
+const API_BASE_URL = "http://localhost:8081/api/bookings";
 
 export const createBooking = async (bookingData) => {
-  const response = await API.post("", bookingData);
-  return response.data;
+  const response = await fetch(API_BASE_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(bookingData),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to create booking");
+  }
+
+  return response.json();
 };
 
-export const approveBooking = async (id) => {
-  const response = await API.put(`/${id}/approve`);
-  return response.data;
+export const getAllBookings = async () => {
+  const response = await fetch(API_BASE_URL);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch bookings");
+  }
+
+  return response.json();
 };
 
-export const rejectBooking = async (id, reason) => {
-  const response = await API.put(`/${id}/reject?reason=${encodeURIComponent(reason)}`);
-  return response.data;
+export const getBookingsByUserId = async (userId) => {
+  const response = await fetch(`${API_BASE_URL}/user/${userId}`);
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch user bookings");
+  }
+
+  return response.json();
 };
 
-export const cancelBooking = async (id) => {
-  const response = await API.put(`/${id}/cancel`);
-  return response.data;
-};
+export const updateBookingStatus = async (id, status) => {
+  const response = await fetch(`${API_BASE_URL}/${id}/status?status=${status}`, {
+    method: "PUT",
+  });
 
-export const updateBooking = async (id, bookingData) => {
-  const response = await API.put(`/${id}`, bookingData);
-  return response.data;
+  if (!response.ok) {
+    throw new Error("Failed to update booking status");
+  }
+
+  return response.json();
 };

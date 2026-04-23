@@ -1,30 +1,39 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, NavLink } from "react-router-dom";
 import BookingFormPage from "./pages/BookingFormPage";
 import MyBookingsPage from "./pages/MyBookingsPage";
 import AdminBookingsPage from "./pages/AdminBookingsPage";
+import "./App.css";
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="app-shell">
-        <div className="hero">
+    <Router>
+      <div className="app-container">
+        <header className="hero-section">
           <h1>Smart Campus Booking System</h1>
           <p>Production-inspired booking management interface for campus resources</p>
-        </div>
 
-        <nav className="navbar">
-          <Link className="nav-link" to="/">Create Booking</Link>
-          <Link className="nav-link" to="/my-bookings">My Bookings</Link>
-          <Link className="nav-link" to="/admin-bookings">Admin Bookings</Link>
-        </nav>
+          <nav className="nav-buttons">
+            <NavLink to="/" className="nav-btn">
+              Create Booking
+            </NavLink>
+            <NavLink to="/my-bookings" className="nav-btn">
+              My Bookings
+            </NavLink>
+            <NavLink to="/admin-bookings" className="nav-btn">
+              Admin Bookings
+            </NavLink>
+          </nav>
+        </header>
 
-        <Routes>
-          <Route path="/" element={<BookingFormPage />} />
-          <Route path="/my-bookings" element={<MyBookingsPage />} />
-          <Route path="/admin-bookings" element={<AdminBookingsPage />} />
-        </Routes>
+        <main>
+          <Routes>
+            <Route path="/" element={<BookingFormPage />} />
+            <Route path="/my-bookings" element={<MyBookingsPage />} />
+            <Route path="/admin-bookings" element={<AdminBookingsPage />} />
+          </Routes>
+        </main>
       </div>
-    </BrowserRouter>
+    </Router>
   );
 }
 

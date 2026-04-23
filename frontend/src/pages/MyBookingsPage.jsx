@@ -1,53 +1,32 @@
 import { useState } from "react";
-import { getBookingsByUser } from "../services/bookingService";
-
-function getStatusClass(status) {
-  switch (status) {
-    case "APPROVED":
-      return "status-badge status-approved";
-    case "REJECTED":
-      return "status-badge status-rejected";
-    case "CANCELLED":
-      return "status-badge status-cancelled";
-    default:
-      return "status-badge status-pending";
-  }
-}
+import { getBookingsByUserId } from "../services/bookingService";
 
 function MyBookingsPage() {
   const [userId, setUserId] = useState("");
   const [bookings, setBookings] = useState([]);
-  const [error, setError] = useState("");
 
   const handleSearch = async () => {
-    setError("");
-    setBookings([]);
-
     if (!userId) {
-      setError("Please enter a User ID");
+      alert("Please enter a user ID");
       return;
     }
 
     try {
-      const data = await getBookingsByUser(userId);
+      const data = await getBookingsByUserId(userId);
       setBookings(data);
-
-      if (data.length === 0) {
-        setError("No bookings found for this user");
-      }
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to load bookings");
-      console.error(err);
+    } catch (error) {
+      console.error(error);
+      alert("Error fetching bookings");
     }
   };
 
   return (
     <div className="page-card">
-      <h2 className="section-title">My Bookings</h2>
-      <p className="section-subtitle">Search and review bookings submitted by a specific user.</p>
+      <h2>My Bookings</h2>
+      <p>Search and review bookings submitted by a specific user.</p>
 
-      <div className="toolbar">
-        <div className="form-group">
+      <div className="search-row">
+        <div className="form-group search-input-group">
           <label>User ID</label>
           <input
             type="number"
@@ -56,15 +35,13 @@ function MyBookingsPage() {
             onChange={(e) => setUserId(e.target.value)}
           />
         </div>
-        <button className="btn-primary" onClick={handleSearch}>
+        <button className="primary-btn search-btn" onClick={handleSearch}>
           Search
         </button>
       </div>
 
-      {error && <div className="message error">{error}</div>}
-
       {bookings.length > 0 && (
-        <div className="table-wrap">
+        <div className="table-wrapper">
           <table>
             <thead>
               <tr>
@@ -83,11 +60,13 @@ function MyBookingsPage() {
                   <td>{booking.id}</td>
                   <td>{booking.resourceId}</td>
                   <td>{booking.bookingDate}</td>
-                  <td>{booking.startTime} - {booking.endTime}</td>
+                  <td>
+                    {booking.startTime} - {booking.endTime}
+                  </td>
                   <td>{booking.purpose}</td>
                   <td>{booking.expectedAttendees}</td>
                   <td>
-                    <span className={getStatusClass(booking.status)}>
+                    <span className={`status-badge ${booking.status?.toLowerCase()}`}>
                       {booking.status}
                     </span>
                   </td>
@@ -96,6 +75,10 @@ function MyBookingsPage() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {bookings.length === 0 && userId && (
+        <p className="empty-text">No bookings found for this user.</p>
       )}
     </div>
   );
