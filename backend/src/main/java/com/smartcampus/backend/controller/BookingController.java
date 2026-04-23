@@ -1,10 +1,7 @@
 package com.smartcampus.backend.controller;
 
-import com.smartcampus.backend.dto.CreateBookingRequest;
 import com.smartcampus.backend.entity.Booking;
 import com.smartcampus.backend.service.BookingService;
-import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,7 +9,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/bookings")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:5173")
 public class BookingController {
 
     private final BookingService bookingService;
@@ -22,14 +19,13 @@ public class BookingController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Booking createBooking(@Valid @RequestBody CreateBookingRequest request) {
-        return bookingService.createBooking(request);
-    }
-
-    @GetMapping("/user/{userId}")
-    public List<Booking> getBookingsByUser(@PathVariable Long userId) {
-        return bookingService.getBookingsByUser(userId);
+    public ResponseEntity<?> createBooking(@RequestBody Booking booking) {
+        try {
+            Booking savedBooking = bookingService.createBooking(booking);
+            return ResponseEntity.ok(savedBooking);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 
     @GetMapping
@@ -37,27 +33,19 @@ public class BookingController {
         return bookingService.getAllBookings();
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Booking> updateBooking(
-            @PathVariable Long id,
-            @Valid @RequestBody CreateBookingRequest request) {
-        return ResponseEntity.ok(bookingService.updateBooking(id, request));
+    @GetMapping("/user/{userId}")
+    public List<Booking> getBookingsByUserId(@PathVariable Long userId) {
+        return bookingService.getBookingsByUserId(userId);
     }
 
-    @PutMapping("/{id}/approve")
-    public ResponseEntity<Booking> approveBooking(@PathVariable Long id) {
-        return ResponseEntity.ok(bookingService.approveBooking(id));
-    }
-
-    @PutMapping("/{id}/reject")
-    public ResponseEntity<Booking> rejectBooking(
-            @PathVariable Long id,
-            @RequestParam String reason) {
-        return ResponseEntity.ok(bookingService.rejectBooking(id, reason));
-    }
-
-    @PutMapping("/{id}/cancel")
-    public ResponseEntity<Booking> cancelBooking(@PathVariable Long id) {
-        return ResponseEntity.ok(bookingService.cancelBooking(id));
+    @PutMapping("/{id}/status")
+    public ResponseEntity<?> updateBookingStatus(@PathVariable Long id,
+                                                 @RequestParam String status) {
+        try {
+            Booking updatedBooking = bookingService.updateBookingStatus(id, status);
+            return ResponseEntity.ok(updatedBooking);
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
     }
 }

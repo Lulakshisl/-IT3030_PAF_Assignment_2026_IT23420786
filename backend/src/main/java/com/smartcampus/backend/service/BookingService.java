@@ -1,23 +1,16 @@
 package com.smartcampus.backend.service;
 
-import com.smartcampus.backend.dto.CreateBookingRequest;
 import com.smartcampus.backend.entity.Booking;
 
 import java.util.List;
 
 public interface BookingService {
 
-    Booking createBooking(CreateBookingRequest request);
-
-    List<Booking> getBookingsByUser(Long userId);
+    Booking createBooking(Booking booking);
 
     List<Booking> getAllBookings();
 
-    Booking approveBooking(Long id);
+    List<Booking> getBookingsByUserId(Long userId);
 
-    Booking rejectBooking(Long id, String reason);
-
-    Booking cancelBooking(Long id);
-
-    Booking updateBooking(Long id, CreateBookingRequest request);
+    Booking updateBookingStatus(Long id, String status);
 }
